@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Travel Adventure</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eaf3ff;
+  text-align: center;
+  padding: 20px;
+}
+.game {
+  background: white;
+  max-width: 600px;
+  margin: auto;
+  padding: 25px;
+  border-radius: 20px;
+}
+button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+}
+button:focus {
+  outline: 3px solid orange;
+}
+#feedback {
+  font-weight: bold;
+  margin: 15px;
+}
+</style>
+</head>
+<body>
+
+<div class="game">
+<h1>⏳ Time Travel Adventure</h1>
+<h2>Master the Simple Past</h2>
+
+<p id="story">
+Help the robot collect the Time Keys!
+</p>
+
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="feedback" aria-live="polite"></p>
+<p id="score"></p>
+</div>
+
+<script>
+const questions = [
+{
+q:"Yesterday, I ___ football.",
+a:["play","played","plays"],
+correct:1,
+hint:"Regular verbs often take -ed."
+},
+{
+q:"Last Friday, we ___ to the park.",
+a:["go","goed","went"],
+correct:2,
+hint:"Go is an irregular verb."
+},
+{
+q:"I ___ TV yesterday.",
+a:["watch","watched","watches"],
+correct:1,
+hint:"Watch + ed."
+},
+{
+q:"Yesterday, Sara ___ an apple.",
+a:["eat","ate","eats"],
+correct:1,
+hint:"Eat changes in the past."
+},
+{
+q:"We ___ our grandmother last week.",
+a:["visited","visit","visits"],
+correct:0,
+hint:"Visit is a regular verb."
+}
+];
+
+let current = 0;
+let score = 0;
+let attempts = 0;
+
+function showQuestion() {
+ const item = questions[current];
+ document.getElementById("question").textContent = item.q;
+ document.getElementById("answers").innerHTML = "";
+ document.getElementById("feedback").textContent = "";
+ document.getElementById("score").textContent =
+ "🔑 Time Keys: " + score + " / 5";
+
+ item.a.forEach((answer,index)=>{
+  const btn=document.createElement("button");
+  btn.textContent=answer;
+  btn.onclick=()=>check(index);
+  document.getElementById("answers").appendChild(btn);
+ });
+}
+
+function check(index) {
+ const item=questions[current];
+
+ if(index===item.correct){
+  if(attempts===0) score++;
+  document.getElementById("feedback").textContent =
+  "✅ Excellent! You found the correct answer.";
+
+  document.querySelectorAll("#answers button")
+  .forEach(b=>b.disabled=true);
+
+  const next=document.createElement("button");
+  next.textContent="Next Mission ➜";
+  next.onclick=()=>{
+   current++;
+   attempts=0;
+   if(current<questions.length) showQuestion();
+   else finish();
+  };
+  document.getElementById("answers").appendChild(next);
+
+ } else {
+  attempts++;
+  document.getElementById("feedback").textContent =
+  attempts===1
+  ? "Try again! You can do it!"
+  : "💡 Hint: " + item.hint;
+ }
+}
+
+function finish(){
+ document.querySelector(".game").innerHTML =
+ "<h1>🎉 Mission Complete!</h1>"+
+ "<h2>🏅 Certificate of Achievement</h2>"+
+ "<p>You returned to the present!</p>"+
+ "<h3>Score: "+score+" / 5</h3>"+
+ "<p>Time Travel Adventure</p>"+
+ "<p>Grade 4 - Simple Past</p>"+
+ "<button onclick='window.print()'>Print Certificate</button>";
+}
+
+showQuestion();
+</script>
+</body>
+</html>
